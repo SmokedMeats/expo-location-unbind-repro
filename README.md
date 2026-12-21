@@ -11,7 +11,19 @@ Blank `create-expo-app` (SDK 58, blank-typescript) plus `expo-location` and `exp
 
 **Expected:** no `LocationTaskService` record.
 
-**Actual (from reading the 58.0.24 source):** `expo.modules.location.services.LocationTaskService` stays listed, with the app's `BIND_AUTO_CREATE` connection still bound, because of the cause below.
+**Actual (checked on a Redroid Android phone image, app targetSdk 36):** after Stop, `hasStartedLocationUpdatesAsync` is `false`, `startRequested=false` and the service is no longer foreground, but `LocationTaskService` is still in the active services list with the same app binding (`hasBound=true`, `ConnectionRecord ... flags=0x1` = `BIND_AUTO_CREATE`). The service stays alive.
+
+`dumpsys` after Stop (trimmed):
+
+```
+* ServiceRecord{... com.example.locationunbind/expo.modules.location.services.LocationTaskService}
+  startRequested=false callStart=false
+  Bindings:
+  * IntentBindRecord{...}:
+    requested=true received=true hasBound=true
+  Connection bindings:
+    ConnectionRecord{... com.example.locationunbind/expo.modules.location.services.LocationTaskService:@1fb1bcb flags=0x1}
+```
 
 ## Cause
 
